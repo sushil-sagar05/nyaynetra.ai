@@ -1,53 +1,82 @@
 import SettingModel from "../models/settings.model";
-import { NextFunction,Response,Request } from "express";
+import { NextFunction, Response, Request } from "express";
 import { ApiError } from "../utils/ApiError";
 import { ApiResponse } from "../utils/ApiResponse";
 import { User } from "../models/user.model";
 import { settingsLimiter } from "../middlewares/rate-limiter";
-interface authRequest extends Request{
-    user?:User
+
+interface authRequest extends Request {
+    user?: User
 }
 
-const getSettings = async(req:authRequest,res:Response,next:NextFunction)=>{
-   try {
-     const user = req.user
-     if(!user){
-         throw new ApiError(400,"User is not authenticated");
-     }
-     const retrievedUserSetting = await SettingModel.findOne({userId:user._id})
-     res.status(200)
-     .json(new ApiResponse(200,retrievedUserSetting,"Settings"))
-   } catch (error) {
-    next(error)
-   }
-}
+const sanitizeSettings = (settings: any) => {
+    if (!settings) return null;
+    const obj = settings.toObject ? settings.toObject() : settings;
+    const { __v, userId, ...safeSettings } = obj; 
+    return safeSettings;
+};
 
-const updateSettings=async(req:authRequest,res:Response,next:NextFunction)=>{
+const getSettings = async (req: authRequest, res: Response, next: NextFunction) => {
     try {
         const user = req.user
-        if(!user){
-            throw new ApiError(400,"User is not authenticated")
+        if (!user) {
+            throw new ApiError(400, "User is not authenticated");
         }
-        const updates = req.body
-        const updateObject:any= {}
-        for( const update in updates){
-            if(update!=undefined){
-                updateObject[update]=updates[update]
-            }
-        }
-        const UpdatedSetting = await SettingModel.findOneAndUpdate({userId:user._id},updateObject,{new:true})
-        if(!UpdatedSetting){
-            throw new ApiError(400,"Something went wrong in updating setting")
-        }
-        await settingsLimiter.consume(req.user?.id)
+        const retrievedUserSetting = await SettingModel.findOne({ userId: user._id })
+        
         res.status(200)
-        .json(new ApiResponse(200,UpdatedSetting,"Setting Updated Successfully"))
+            .json(new ApiResponse(200, sanitizeSettings(retrievedUserSetting), "Settings retrieved"))
+    } catch (error) {
+        next(error)
+    }
+}
 
-    } catch (error:any) {
+const updateSettings = async (req: authRequest, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user
+        if (!user) {
+            throw new ApiError(400, "User is not authenticated")
+        }
+
+        try {
+             await settingsLimiter.consume(user.id.toString());
+        } catch (limiterErr: any) {
+             throw limiterErr;
+        }
+
+        const allowedUpdates = ['theme', 'language', 'clauseHighLighting', 'autoSave'];
+        const updates = req.body;
+        const updateObject: any = {};
+
+        Object.keys(updates).forEach((key) => {
+            if (allowedUpdates.includes(key)) {
+                updateObject[key] = updates[key];
+            }
+        });
+
+        if (Object.keys(updateObject).length === 0) {
+            throw new ApiError(400, "No valid settings provided to update");
+        }
+
+        const UpdatedSetting = await SettingModel.findOneAndUpdate(
+            { userId: user._id },
+            { $set: updateObject },
+            { new: true }
+        );
+
+        if (!UpdatedSetting) {
+            throw new ApiError(404, "Settings not found for this user");
+        }
+
+        res.status(200)
+            .json(new ApiResponse(200, sanitizeSettings(UpdatedSetting), "Setting Updated Successfully"))
+
+    } catch (error: any) {
         if (error.msBeforeNext) {
-             res.status(429).json({
-              success: false,
-              message: 'Settings can only be updated once every 7 days.',
+            const seconds = Math.round(error.msBeforeNext / 1000) || 1;
+            res.status(429).json({
+                success: false,
+                message: `Settings can only be updated once every 7 days. Please wait.`,
             });
             return
         }
@@ -55,30 +84,33 @@ const updateSettings=async(req:authRequest,res:Response,next:NextFunction)=>{
     }
 }
 
-const resetSettings = async(req:authRequest,res:Response,next:NextFunction)=>{
+const resetSettings = async (req: authRequest, res: Response, next: NextFunction) => {
     try {
         const user = req.user
-        if(!user){
-            throw new ApiError(400,"User is not authenticated")
+        if (!user) {
+            throw new ApiError(400, "User is not authenticated")
         }
-        const retrievedUserUpdatedSetting = await SettingModel.findOneAndUpdate({userId:user._id},
+        const retrievedUserUpdatedSetting = await SettingModel.findOneAndUpdate(
+            { userId: user._id },
             {
-                theme:'light',
-                language:'en',
-                clauseHighLighting:true,
-                autoSave:false
-            },{new:true}
+                theme: 'light',
+                language: 'en',
+                clauseHighLighting: true,
+                autoSave: false
+            },
+            { new: true }
         )
+        
         res.status(200)
-        .json(new ApiResponse(200,retrievedUserUpdatedSetting,"Reset to default setting"))
+            .json(new ApiResponse(200, sanitizeSettings(retrievedUserUpdatedSetting), "Reset to default setting"))
     } catch (error) {
         next(error)
     }
 }
 
-const settingController ={
+const settingController = {
     getSettings,
     updateSettings,
     resetSettings
 }
-export default settingController
+export default settingController;
