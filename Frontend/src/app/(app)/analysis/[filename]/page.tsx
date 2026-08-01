@@ -58,40 +58,54 @@ function Page() {
   const [loading, setLoading] = useState(false)
   const params = useParams()
   const filename = params?.filename
-  const { user } = useUser();
-useEffect(() => {
-  if (!filename) return;
-    let hasRun = false;
+  const { user, loading: authLoading } = useUser();
+  useEffect(() => {
+    // Wait for auth to resolve so we don't fire guest then auth (double ML call)
+    if (!filename || authLoading) return;
+
+    let ignore = false;
+    const abortController = new AbortController();
+
     const runAnalysis = async () => {
-    if (hasRun) return;
-    hasRun = true;
-    setLoading(true);
-    try {
-      const apiInstance = user ? api : guestApi;
-      const route = user
-      ? `/analyze/analysis/${filename}`
-      : `/guest/analyze/analysis/${filename}`;
+      setLoading(true);
+      try {
+        const apiInstance = user ? api : guestApi;
+        const route = user
+          ? `/analyze/analysis/${filename}`
+          : `/guest/analyze/analysis/${filename}`;
 
-      const response = await apiInstance.get(route);
+        const response = await apiInstance.get(route, {
+          signal: abortController.signal,
+        });
 
-      const analysisData = response.data.data;
-      setSummary(analysisData.summary || {});
-      setKeyClauses(analysisData.key_clauses || []);
-      setRiskTerms(analysisData.risky_terms || []);
+        if (ignore) return;
 
-    } catch (error) {
-      console.error('Analysis error:', error);
-      toast.error("Failed to fetch analysis.");
-      setSummary({});
-      setKeyClauses([]);
-      setRiskTerms([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+        const analysisData = response.data.data;
+        setSummary(analysisData.summary || {});
+        setKeyClauses(analysisData.key_clauses || []);
+        setRiskTerms(analysisData.risky_terms || []);
+      } catch (error) {
+        if (ignore) return;
+        if (error instanceof Error && error.name === 'CanceledError') return;
+        console.error('Analysis error:', error);
+        toast.error("Failed to fetch analysis.");
+        setSummary({});
+        setKeyClauses([]);
+        setRiskTerms([]);
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
 
-  runAnalysis();
-}, [filename, user]);
+    runAnalysis();
+
+    return () => {
+      ignore = true;
+      abortController.abort();
+    };
+  }, [filename, user, authLoading]);
 
 
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -209,9 +223,9 @@ useEffect(() => {
 
   return (
     <>
-      {loading && <LoadingModal isOpen={loading}/>}
-      <main className='min-h-screen min-w-full bg-gray-50 dark:bg-gray-900'>
-        <div className='min-h-screen flex flex-col'>
+      {(loading || authLoading) && <LoadingModal isOpen={loading || authLoading}/>}
+      <main className='h-screen w-full bg-gray-50 dark:bg-gray-900 overflow-hidden'>
+        <div className='h-full flex flex-col'>
           <div className="flex-shrink-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-sm">
             <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl pl-6 p-4 text-gray-900 dark:text-white">
               Unlock Critical Insights: AI Legal Document Analysis in Action
@@ -226,16 +240,16 @@ useEffect(() => {
             </Button>
           </div>
 
-          <div className="flex-1 min-h-0">
-            <div className="sm:grid sm:grid-cols-12 h-full">
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <div className="sm:grid sm:grid-cols-12 h-full overflow-hidden">
               <div className='hidden sm:block sm:col-span-2'>
                 <AppSidebar activeTab={activeTab} setActiveTab={setActiveTab} documentId={filename as string} />
               </div>
-              <div className='col-span-12 sm:col-span-7 h-full'>
-                <Card className="h-full flex flex-col border-0 shadow-lg bg-white dark:bg-gray-800">
-                  <CardContent className="flex-1 min-h-0">
-                    <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
-                      <TabsList className="justify-start gap-4 mb-4 flex-shrink-0 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+              <div className='col-span-12 sm:col-span-7 h-full overflow-hidden'>
+                <Card className="h-full flex flex-col border-0 shadow-lg bg-white dark:bg-gray-800 overflow-hidden">
+                  <CardContent className="flex-1 min-h-0 overflow-hidden p-4">
+                    <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col overflow-hidden">
+                      <TabsList className="justify-start gap-4 mb-4 flex-shrink-0 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex-wrap">
                         <TabsTrigger 
                           value="Summary"
                           className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 text-gray-600 dark:text-gray-300"
@@ -262,9 +276,9 @@ useEffect(() => {
                         </TabsTrigger>
                       </TabsList>
                       
-                      <div className="flex-1 min-h-0">
-                        <TabsContent value="Summary" className="mt-0 h-full">
-                          <ScrollArea className="h-full">
+                      <div className="flex-1 min-h-0 overflow-hidden">
+                        <TabsContent value="Summary" className="mt-0 h-full overflow-hidden">
+                          <ScrollArea className="h-full overflow-auto">
                             <div className="space-y-6 pb-4">
                               <div>
                                 <h2 className="text-xl sm:text-2xl font-bold mb-2 text-gray-900 dark:text-white">Document Summary</h2>
@@ -275,8 +289,8 @@ useEffect(() => {
                           </ScrollArea>
                         </TabsContent>
 
-                        <TabsContent value="Key clause" className="mt-0 h-full">
-                          <ScrollArea className="h-full">
+                        <TabsContent value="Key clause" className="mt-0 h-full overflow-hidden">
+                          <ScrollArea className="h-full overflow-auto">
                             <div className="space-y-6 pb-4">
                               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
@@ -384,8 +398,8 @@ useEffect(() => {
                           </ScrollArea>
                         </TabsContent>
 
-                        <TabsContent value="Risk flag" className="mt-0 h-full">
-                          <ScrollArea className="h-full">
+                        <TabsContent value="Risk flag" className="mt-0 h-full overflow-hidden">
+                          <ScrollArea className="h-full overflow-auto">
                             <div className="space-y-6 pb-4">
                               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
@@ -446,7 +460,7 @@ useEffect(() => {
                           </ScrollArea>
                         </TabsContent>
 
-                        <TabsContent value="chat" className="mt-0 h-full">
+                        <TabsContent value="chat" className="mt-0 h-full overflow-hidden">
                         {user ? (
                         <ChatUI 
                          documentId={filename as string}
@@ -466,8 +480,8 @@ useEffect(() => {
                   </CardContent>
                 </Card>
               </div>
-              <div className='hidden sm:block sm:col-span-3'>
-                <Card className='h-full border-0 shadow-lg bg-white dark:bg-gray-800'>
+              <div className='hidden sm:block sm:col-span-3 h-full overflow-auto'>
+                <Card className='h-full border-0 shadow-lg bg-white dark:bg-gray-800 overflow-auto'>
                   <CardHeader className='pb-2 bg-gray-50 dark:bg-gray-700/50'>
                     <CardTitle className='text-lg flex items-center gap-2 text-gray-900 dark:text-white'>
                       <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />

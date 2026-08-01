@@ -8,6 +8,7 @@ import { useUser } from '@/context/UserContext';
 import { useRouter } from 'next/navigation';
 import { User, Settings, Shield, HelpCircle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 function Page() {
   const { user, loading } = useUser();
@@ -154,9 +155,9 @@ function Page() {
       icon: <HelpCircle className="w-4 h-4" />,
       content: (
         <Card className="border-0 shadow-lg">
-          <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20">
+          <CardHeader className="">
             <CardTitle className="flex items-center gap-3 text-xl">
-              <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+              <div className="p-2  rounded-lg">
                 <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
               Help &amp; Support
@@ -167,43 +168,50 @@ function Page() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
                   <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-3">
-                    📚 Documentation
+                     Documentation
                   </h4>
                   <p className="text-blue-700 dark:text-blue-300 text-sm mb-4">
                     Comprehensive guides on how to use all platform features
                   </p>
                   <Button variant="outline" size="sm" className="text-blue-600 border-blue-300 hover:bg-blue-50">
+                    <Link href={'https://sagar-livid.vercel.app/projects/nyaynetra'}>
+
                     View Documentation
+                    </Link>
                   </Button>
                 </div>
                 
                 <div className="p-6 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800">
                   <h4 className="font-semibold text-purple-900 dark:text-purple-300 mb-3">
-                    💬 Contact Support
+                     Contact Support
                   </h4>
                   <p className="text-purple-700 dark:text-purple-300 text-sm mb-4">
                     Get help from our expert support team
                   </p>
                   <Button variant="outline" size="sm" className="text-purple-600 border-purple-300 hover:bg-purple-50">
+                    <Link href={'https://www.linkedin.com/in/sushil-sagar09/'}>
                     Contact Support
+                    </Link>
                   </Button>
                 </div>
 
                 <div className="p-6 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
                   <h4 className="font-semibold text-green-900 dark:text-green-300 mb-3">
-                    ❓ FAQ
+                     FAQ
                   </h4>
                   <p className="text-green-700 dark:text-green-300 text-sm mb-4">
                     Quick answers to frequently asked questions
                   </p>
                   <Button variant="outline" size="sm" className="text-green-600 border-green-300 hover:bg-green-50">
+                    <Link href={'../../../../../#faq'}>
                     Browse FAQ
+                    </Link>
                   </Button>
                 </div>
 
                 <div className="p-6 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800">
                   <h4 className="font-semibold text-orange-900 dark:text-orange-300 mb-3">
-                    🎥 Video Tutorials
+                     Video Tutorials
                   </h4>
                   <p className="text-orange-700 dark:text-orange-300 text-sm mb-4">
                     Step-by-step video guides for common tasks

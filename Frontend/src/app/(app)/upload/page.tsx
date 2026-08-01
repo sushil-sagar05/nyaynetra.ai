@@ -94,160 +94,174 @@ const ClientComponent = () => {
 
   return (
     <main className='min-h-screen w-full bg-gray-50 dark:bg-gray-900'>
-      <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
-              Upload Your Legal Files and Let Us Help You Make{' '}
-              <span className='bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent'>
-                Informed Decisions
-              </span>
-            </h1>
-            <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              AI-powered legal document analysis that empowers better decision-making
-            </p>
-          </div>
-          {!user && (
-            <div className="mt-8 max-w-4xl mx-auto">
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
-                  <span className="text-amber-700 dark:text-amber-300 font-medium">
-                    You are uploading as a guest
-                  </span>
-                  <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <Button
-                      onClick={() => router.push('/register')}        
-                      size="sm"
-            className="bg-blue-500 hover:bg-black dark:hover:border-2 text-white  font-semibold  shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-                    >
-                      Sign Up for Full Features
-                    </Button>
-                    <a
-                      href="#comparisons"
-                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm underline"
-                    >
-                      See Feature Comparison
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start mb-16">
+  {/* LEFT SIDE */}
+  <div className="space-y-8">
+    <div>
+      <h2 className="text-4xl font-bold text-gray-900 dark:text-white leading-tight">
+        Upload your legal document in
+        <span className="block bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
+          seconds.
+        </span>
+      </h2>
+
+      <p className="mt-4 text-lg text-gray-600 dark:text-gray-300 max-w-lg">
+        Upload contracts, agreements, policies, or any legal document and let
+        our AI instantly summarize, detect risks, and answer your questions.
+      </p>
+    </div>
+
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+          📄
+        </div>
+        <div>
+          <h4 className="font-semibold text-gray-900 dark:text-white">
+            Multiple Formats
+          </h4>
+          <p className="text-sm text-gray-500">
+            PDF, DOC, DOCX, PNG & JPG
+          </p>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-16'>
-          <div className='order-2 lg:order-1'>
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Upload Document
-                </h2>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Maximum file size: 10MB • Supports PDF, DOC, DOCX, Images
-                </p>
-              </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-                <Card className='border-2 border-dashed border-blue-300 hover:border-blue-400 transition-all duration-300 bg-white dark:bg-gray-800'>
-                  <CardContent className='p-6'>
-                    <div 
-                      className={`p-8 rounded-xl transition-all duration-300 cursor-pointer ${
-                        isDragActive 
-                          ? 'bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-400' 
-                          : 'bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-2 border-gray-200 dark:border-gray-600'
-                      }`}
-                      {...getRootProps()}
-                    >
-                      <Input {...getInputProps()} className="hidden" />
-                      
-                      <div className="text-center">
-                        <Upload 
-                          className={`mx-auto mb-4 ${
-                            isDragActive ? 'text-blue-500' : 'text-gray-400'
-                          }`} 
-                          size={48}
-                        />
-                        
-                        {isDragActive ? (
-                          <p className="text-lg font-medium text-blue-600">
-                            Drop the file here...
-                          </p>
-                        ) : selectedFile ? (
-                          <div className="space-y-3">
-                          <div className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                          <FileText className="w-5 h-5 text-green-600 flex-shrink-0" />
-                          <span 
-                            className="font-medium text-green-700 dark:text-green-300 text-sm flex-1 min-w-0 truncate"
-                            title={selectedFile.name}
-                          >
-                         {selectedFile.name}
-                          </span>
-                       <button
-                       type="button"
-                       onClick={(e) => {
-                       e.stopPropagation();
-                       setSelectedFile(null);
-                       }}
-                       className="text-red-500 hover:text-red-700 transition-colors flex-shrink-0 p-1"
-                      >
-                       <X className="w-4 h-4" />
-                      </button>
-                      </div>
-                    </div>
-                        ) : (
-                          <div className="space-y-2">
-                            <p className="text-lg text-gray-700 dark:text-gray-300">
-                              Drag & drop your file here, or{' '}
-                              <span className="text-blue-600 font-medium">browse</span>
-                            </p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                              PDF, DOC, DOCX, PNG, JPG files supported
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-                <div className="mt-6">
-                  <Button 
-                    type="submit"
-                    disabled={isSubmitting || !selectedFile}
-                    size="lg"
-                    className='w-full sm:w-auto bg-blue-600 hover:bg-blue-700 px-8 py-3 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50'
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin"/>
-                        Analyzing Document...
-                      </>
-                    ) : (
-                      <>
-                        Upload & Analyze
-                        <ArrowRight className="ml-2 h-5 w-5" />
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </div>
-          </div>
-          <div className="order-1 lg:order-2">
-            <div className="relative">
-              <div className="relative bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-2xl p-8">
-                <Image
-                  src={photo}
-                  alt="Upload Illustration"
-                  className="w-full h-auto max-w-md mx-auto"
-                  width={400}
-                  height={300}
-                  priority
-                />
-              </div>
-            </div>
-          </div>
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+          🔒
         </div>
+        <div>
+          <h4 className="font-semibold text-gray-900 dark:text-white">
+            Secure Upload
+          </h4>
+          <p className="text-sm text-gray-500">
+            Your files remain private and encrypted.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+          ⚡
+        </div>
+        <div>
+          <h4 className="font-semibold text-gray-900 dark:text-white">
+            AI Analysis
+          </h4>
+          <p className="text-sm text-gray-500">
+            Get insights in under a minute.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {!user && (
+      <div className="rounded-2xl border border-orange-200 bg-orange-50 dark:bg-orange-900/20 p-5">
+        <h4 className="font-semibold text-orange-700 dark:text-orange-300">
+          Uploading as Guest
+        </h4>
+
+        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+          Create a free account to save reports, chat with documents, and unlock
+          unlimited uploads.
+        </p>
+
+        <Button
+          onClick={() => router.push("/register")}
+          className="mt-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
+        >
+          Create Free Account
+        </Button>
+        <a href="#comparisons" className="mt-4 text-blue-600 dark:text-blue-400 underline ml-2">See comparison between guest and registered user</a>
+      </div>
+    )}
+  </div>
+
+  {/* RIGHT SIDE */}
+  <div>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Card className="rounded-3xl border shadow-xl bg-white dark:bg-zinc-900">
+        <CardContent className="p-8 ">
+          <div
+            {...getRootProps()}
+            className={`rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer py-16 px-8 text-center ${
+              isDragActive
+                ? "border-orange-500 bg-orange-50 dark:bg-orange-900/20"
+                : "border-gray-300 hover:border-orange-400 hover:bg-orange-50/40 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            }`}
+          >
+            <Input {...getInputProps()} className="hidden" />
+
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/30">
+              <Upload className="h-10 w-10 text-orange-500" />
+            </div>
+
+            {selectedFile ? (
+              <div className="rounded-xl border border-green-200 bg-green-50 dark:bg-green-900/20 p-4">
+                <div className="flex items-center gap-3">
+                  <FileText className="h-6 w-6 text-green-600" />
+
+                  <div className="flex-1 overflow-hidden">
+                    <p className="truncate font-semibold text-green-700 dark:text-green-300">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-sm text-green-600">
+                      Ready for analysis
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedFile(null);
+                    }}
+                  >
+                    <X className="h-5 w-5 text-red-500 hover:text-red-700" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  Drag & Drop your document
+                </h3>
+
+                <p className="mt-2 text-gray-500">
+                  or <span className="text-orange-500 font-semibold">browse files</span>
+                </p>
+
+                <p className="mt-6 text-sm text-gray-400">
+                  Maximum size 10MB • PDF • DOC • DOCX • PNG • JPG
+                </p>
+              </>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            disabled={!selectedFile || isSubmitting}
+            className="mt-8 w-full h-12 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-base cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Analyzing...
+              </>
+            ) : (
+              <>
+                Upload & Analyze
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </>
+            )}
+          </Button>
+        </CardContent>
+      </Card>
+    </form>
+  </div>
+</div>
         {!user && (
           <div id="comparisons" className="mt-20">
             <div className="text-center mb-12">

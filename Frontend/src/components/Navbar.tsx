@@ -47,7 +47,7 @@ function Navbar() {
               href="/" 
               className="flex flex-col md:hidden group"
             >
-              <h1 className="text-lg font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent group-hover:scale-105 transition-all duration-300">
+              <h1 className="text-lg font-bold text-yellow-500 group-hover:scale-105 transition-all duration-300">
                 NyayNetra
               </h1>
               <p className="text-[10px] text-gray-600 dark:text-gray-400 font-medium -mt-1">
@@ -58,7 +58,7 @@ function Navbar() {
               href="/" 
               className="hidden md:flex flex-col group"
             >
-              <h1 className="text-xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent group-hover:scale-105 transition-all duration-300">
+              <h1 className="text-xl font-bold text-yellow-500 group-hover:scale-105 transition-all duration-300">
                 NyayNetra
               </h1>
               <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">

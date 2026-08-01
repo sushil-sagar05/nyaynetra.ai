@@ -213,7 +213,7 @@ const refreshAccessToken = async (req: authRequest, res: Response, next: NextFun
         
         res
             .status(200)
-            .cookie("accessToken", accessToken, options) 
+            .cookie("token", accessToken, options) // FIX: Align with 'token' key used in authUser middleware
             .cookie("refreshToken", refreshToken, options) 
             .json(
                 new ApiResponse(

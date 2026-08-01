@@ -53,21 +53,21 @@ const generateFileHash = (filePath: string): Promise<string> => {
 };
 
 const uploadDocument = async (req: authRequest, res: Response) => {
+    let filePath: string | undefined;
     try {
         const user = req?.user?.id
         const file = req.file
         if (!file) {
             throw new ApiError(400, "No Document is uploaded")
         }
-        const filePath = file.path
+        filePath = file.path
         const filename = file.filename
         if (!filePath) {
             throw new ApiError(400, "Document path is required ")
         }
-        const fileType = file.mimetype.split("/")[1]
+        const fileType = file.originalname.split('.').pop()?.toLowerCase() || '';
         const allowedFileType = ["pdf", "docx", "jpg", "jpeg", "png"]
         if (!allowedFileType.includes(fileType)) {
-            fs.unlinkSync(filePath);
             throw new ApiError(400, "File Type is invalid ")
         }
         const fileHash = await generateFileHash(filePath);
@@ -78,28 +78,31 @@ const uploadDocument = async (req: authRequest, res: Response) => {
         expiresForGuest.setMinutes(expiresForGuest.getMinutes() + 15)
 
         if (checkExisting) {
-            const newdocument = new DocumentModel({
-                UploadedBy: user ? user : null,
-                fileType,
-                filename,
-                isSaved: false,
-                expiresAt: user ? expiresAtFromnow : expiresForGuest,
-                fileHash,
-                ClouinaryUrl: checkExisting.ClouinaryUrl,
-                public_id_fromCloudinary: checkExisting.public_id_fromCloudinary,
-                isGuest: user ? false : true
-            })
-            const savedDocument = await newdocument.save();
-            const retreivedUserSetting = await SettingModel.findOne({ userId: user })
-            if (retreivedUserSetting?.autoSave === true) {
-                await saveUserDocument(user, savedDocument.id);
+            const exists = await ifFileExists(checkExisting.public_id_fromCloudinary, checkExisting.fileType);
+            if (exists) {
+                console.log(`[Cache Hit] File exists on Cloudinary. Reusing: ${checkExisting.public_id_fromCloudinary}`);
+                const newdocument = new DocumentModel({
+                    UploadedBy: user ? user : null,
+                    fileType,
+                    filename,
+                    isSaved: false,
+                    expiresAt: user ? expiresAtFromnow : expiresForGuest,
+                    fileHash,
+                    ClouinaryUrl: checkExisting.ClouinaryUrl,
+                    public_id_fromCloudinary: checkExisting.public_id_fromCloudinary,
+                    isGuest: user ? false : true
+                })
+                const savedDocument = await newdocument.save();
+                const retreivedUserSetting = await SettingModel.findOne({ userId: user })
+                if (retreivedUserSetting?.autoSave === true) {
+                    await saveUserDocument(user, savedDocument.id);
+                }
+                res.status(200)
+                    .json(new ApiResponse(201, sanitizeDocumentResponse(savedDocument), "Document Created (from existing)"))
+                return;
+            } else {
+                console.log(`[Cache Bypass] File with public_id "${checkExisting.public_id_fromCloudinary}" was not found on Cloudinary. Forcing upload.`);
             }
-            if (!user) {
-                await guestrateLimiter.consume(req.ip as string);
-            }
-            res.status(200)
-                .json(new ApiResponse(201, sanitizeDocumentResponse(savedDocument), "Document Created (from existing)"))
-            return
         }
 
         const document = await uploadOnCloudinary(filePath, fileType)
@@ -122,11 +125,7 @@ const uploadDocument = async (req: authRequest, res: Response) => {
         })
         const savedDocument = await newdocument.save();
         if (!savedDocument) {
-            fs.unlinkSync(filePath);
             throw new ApiError(400, "Something went wrong while saving document!")
-        }
-        if (!user) {
-            await guestrateLimiter.consume(req.ip as string); 
         }
         const retreivedUserSetting = await SettingModel.findOne({ userId: user })
         if (retreivedUserSetting?.autoSave === true) {
@@ -135,19 +134,6 @@ const uploadDocument = async (req: authRequest, res: Response) => {
         res.status(200)
             .json(new ApiResponse(201, sanitizeDocumentResponse(savedDocument), "Document Created"))
 
-        setTimeout(() => {
-            if (file.originalname === '.gitkeep') return;
-            console.log(`Checking if the file exists at ${filePath}`);
-            if (fs.existsSync(filePath)) {
-                try {
-                    fs.unlinkSync(filePath);
-                } catch (error) {
-                    console.error('Error deleting file:', error);
-                }
-            } else {
-                console.log('File does not exist or already deleted');
-            }
-        }, 1 * 60 * 1000);
     } catch (error: any) {
         console.error("Error details: ", error);
         if (error.msBeforeNext) {
@@ -161,6 +147,15 @@ const uploadDocument = async (req: authRequest, res: Response) => {
             res.status(error.statusCode).json({ success: false, message: error.message });
         } else {
             res.status(500).json({ success: false, message: "Internal Server Error", error: error.message });
+        }
+    } finally {
+        if (filePath && fs.existsSync(filePath)) {
+            try {
+                fs.unlinkSync(filePath);
+                console.log(`🧹 Successfully cleaned up temp file: ${filePath}`);
+            } catch (err) {
+                console.error(`⚠️ Failed to delete temp file ${filePath}:`, err);
+            }
         }
     }
 }
