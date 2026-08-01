@@ -1,189 +1,224 @@
-
-⚖ Nyaynetra – AI-Powered Legal Document Analyzer
-
-Nyaynetra is a full-stack LegalTech platform that helps users instantly analyze legal documents using AI-powered NLP workflows.
-
-From contract summarization to clause tagging and risk detection — Nyaynetra combines deep AI pipelines with a production-grade backend and clean frontend UI.
-
-> ⚡ Current Status: Live & deployed
-💬 Next Feature: Q/A system using LangChain + RAG
-
-
-
-
----
-
-🚀 Features
-
-📄 Summarize Legal Documents
-
-🔖 Tag Key Clauses like Indemnity, Termination, Confidentiality
-
-🚨 Detect Risky Language using domain-specific embeddings
-
-🧠 Legal Q/A Assistant (Coming Soon)
-
-
-
----
-
-🧠 AI/NLP Pipeline
-
-Originally built in Flask with all models running locally, later migrated to Hugging Face Spaces for lighter, scalable deployment.
-
-The AI logic performs:
-
-Text Preprocessing + NLP cleanup
-
-Chunking: Splits long docs into model-sized sections
-
-Summarization: Using legal-summarizer (T5 fine-tuned)
-
-Clause Tagging: Rule + embedding-based classification
-
-Risk Detection: Semantic similarity using InLegalBERT + SentenceTransformers
-
-Embeddings: Generated via HF Transformers, used across multiple tasks
-
-
-Flask services now act as thin, async bridges to FastAPI endpoints hosted on HF Spaces — greatly reducing backend load.
-
-
----
-
-⚙ System Architecture
-
-Next.js (Frontend)
-   │
-   ▼
-Express.js (Main Backend - TypeScript)
-   │
-   ├── Handles auth, user mgmt, document history, rate-limiting
-   ├── Coordinates with Flask layer via secure endpoints
-   │
-   ▼
-Flask Microservices (Lightweight)
-   │
-   ▼
-Hugging Face Spaces (FastAPI AI endpoints)
-
-
----
-
-🧱 Tech Stack
-
-Frontend
-
-Next.js
-
-Tailwind CSS (UI styling)
-shadcn ui components
-
-Axios + Context API (state + network)
-
-
-Backend
-
-TypeScript + Express.js
-
-MongoDB (user & document data)
-
-Rate Limiting, API Gateway, Cron Jobs
-
-Authentication (guest + user roles)
-
-
-AI Layer
-
-Flask (Python) – NLP coordination
-
-Hugging Face Spaces (FastAPI-hosted AI models)
-
-legal-summarizer, InLegalBERT, sentence-transformers
-
-
-
----
-
-🧪 Example Use Case
-
-1. Upload a legal contract (PDF/Text)
-
-
-2. System preprocesses and chunks content
-
-
-3. Generates:
-
-Summary
-
-Tagged clauses (like Termination, NDA)
-
-Risk assessment of sections
-
-
-
-4. Stores results tied to user profile
-
-
-
-
----
-
-🛠 Local Setup (Optional – for dev/testing)
-
-> Note: Requires access to internal Flask + HF API URLs (not public)
-
-
-
-# Frontend
-cd frontend
+# Nyaynetra.ai
+
+Nyaynetra.ai is a full-stack LegalTech repository for AI-assisted legal document analysis, combining a modern web frontend, a TypeScript backend, and a Python-based ML service.
+
+## Repository Structure
+
+- `Frontend/`
+  - Next.js 16 application with React 19
+  - User-facing interface for authentication, document upload, saved history, and analysis views
+  - Uses Tailwind CSS and shadcn/ui-inspired components
+
+- `Backend/`
+  - Express.js API written in TypeScript
+  - Auth, document storage, settings, analysis orchestration, and rate limiting
+  - Stores user and document metadata in MongoDB
+  - Uses Cloudinary for file hosting
+  - Provides guest and authenticated analysis paths
+
+- `nyaynetra-ml-service/`
+  - Dockerized FastAPI service for legal NLP, summarization, clause tagging, and risk detection
+  - Runs document processing, PDF extraction, vector embedding and retrieval
+  - Deployed as a Docker container on Hugging Face Spaces
+  - Integrates with Pinecone, Gemini, and Hugging Face model tooling
+
+## What Nyaynetra.ai Does
+
+- Upload legal documents in supported formats (`pdf`, `docx`, `jpg`, `jpeg`, `png`)
+- Compute a file hash to deduplicate repeated uploads
+- Store documents in Cloudinary with temporary expiry for guest uploads
+- Analyze documents using external AI endpoints
+- Return:
+  - document summary
+  - clause tagging
+  - risky terms detection
+  - chat-ready document retrieval metadata
+- Support guest workflows and authenticated user workflows
+- Persist analysis and saved documents for registered users
+- Stream chat responses over an SSE endpoint for interactive document Q/A
+
+## Core Features
+
+- Authentication: register, login, logout, profile retrieval, password updates, account deletion
+- Document upload and management
+- Document analysis orchestration with caching and deduplication
+- Guest upload and guest analysis support
+- Saved documents and user-specific saved-document management
+- Settings API for user preferences and auto-save behavior
+- Scheduled cleanup tasks for expired guest uploads and inactive accounts
+- ML service support for PDF extraction, semantic search, and model-backed Q/A
+
+## Local Development
+
+### Backend
+
+1. Open a terminal and navigate to the backend folder:
+
+```bash
+cd Backend
+```
+
+2. Install dependencies:
+
+```bash
 npm install
-npm run dev
+```
 
-# Backend
-cd backend
+3. Create a `.env` file with values for:
+
+```env
+MONGO_URL=
+FRONTEND_URL=http://localhost:3000
+PORT=8080
+JWT_Secret=
+REFRESH_TOKEN_SECRET=
+CLOUD_NAME=
+API_KEY=
+API_SECRET=
+HF_SPACE_URL=
+HF_TOKEN=
+```
+
+4. Start the backend server:
+
+```bash
+npm run dev
+```
+
+### Frontend
+
+1. Open a terminal and navigate to the frontend folder:
+
+```bash
+cd Frontend
+```
+
+2. Install dependencies:
+
+```bash
 npm install
-npm run dev
+```
 
-# Flask (if running locally for dev)
-cd ml_services
+3. Create a `.env` file with values for:
+
+```env
+NEXT_PUBLIC_Backend_Url=http://localhost:8080
+NEXT_PUBLIC_Frontend_Url=http://localhost:3000
+```
+
+4. Start the frontend server:
+
+```bash
+npm run dev
+```
+
+### ML Service
+
+1. Open a terminal and navigate to the ML service folder:
+
+```bash
+cd nyaynetra-ml-service
+```
+
+2. Create and activate a Python virtual environment.
+3. Install Python dependencies:
+
+```bash
 pip install -r requirements.txt
-python app.py
+```
 
+4. Provide environment variables for the ML service, for example:
 
----
+```env
+GEMINI_API_KEY=
+PINECONE_API_KEY=
+```
 
-🗺 Roadmap
+5. Run the service locally (optional):
 
-[x] AI Summarization (T5)
+```bash
+uvicorn main:app --host 0.0.0.0 --port 7860
+```
 
-[x] Clause Tagging (manual + vector-based)
+The ML service is deployed as a dockerized FastAPI container on Hugging Face Spaces. The `Dockerfile` in `nyaynetra-ml-service/` can be used for local container builds or custom deployments.
 
-[x] Risk Detection
+## Environment Variables
 
-[x] Transition to Hugging Face Spaces
+### Backend
 
-[x] Rate-limited Backend Gateway
+- `MONGO_URL` — MongoDB connection string
+- `FRONTEND_URL` — frontend origin for CORS
+- `PORT` — backend server port
+- `JWT_Secret` — JWT signing secret
+- `REFRESH_TOKEN_SECRET` — refresh token signing secret
+- `CLOUD_NAME` — Cloudinary cloud name
+- `API_KEY` — Cloudinary API key
+- `API_SECRET` — Cloudinary API secret
+- `HF_SPACE_URL` — the Hugging Face Space endpoint for document analysis
+- `HF_TOKEN` — token for secure HF Space access if required
 
-[x] Guest + Auth flows
+### Frontend
 
-[ ] 💬 Q/A Assistant using LangChain + RAG
+- `NEXT_PUBLIC_Backend_Url` — base URL for backend API calls
+- `NEXT_PUBLIC_Frontend_Url` — frontend application URL
 
----
+### ML Service
 
-🤝 Contribution
+- `GEMINI_API_KEY` — Google Gemini API key for LLM generation
+- `PINECONE_API_KEY` — Pinecone API key for vector storage
 
-This is a personal project but open for contributions, feedback, or collaboration in Legal AI.
+## API Endpoints
 
-If you're interested in improving:
+### Authentication and user management
 
-AI pipelines
+- `POST /user/register`
+- `POST /user/login`
+- `GET /user/profile`
+- `POST /user/logout`
+- `PATCH /user/update-fullname`
+- `PATCH /user/update-email`
+- `PATCH /user/update-username`
+- `POST /user/update-password`
+- `POST /user/delete-account`
+- `POST /user/refresh-token`
 
-LangChain integration
+### Document management
 
-UI experience
+- `POST /document/upload` — authenticated upload
+- `POST /guest/document/upload` — guest upload
+- `GET /document/get-documents` — list authenticated user documents
+- `GET /document/get-documents/:id` — get a specific document
+- `DELETE /document/get-documents/:id` — delete a document
 
-Deployment & DevOps
+### Document analysis
 
-Feel free to open issues or connect.
+- `GET /analyze/analysis/:documentId` — trigger or retrieve analysis for a document
+- `POST /analyze/get-analyzed-document/:documentId` — fetch saved analysis
+- `POST /analyze/chat-stream/:documentId` — stream chat responses for an analyzed document
+- `GET /guest/analyze/analysis/:documentId` — guest analysis endpoint
+
+### User settings
+
+- `GET /settings/get-settings`
+- `PATCH /settings/update-settings`
+- `PATCH /settings/reset-setting`
+
+## Notes
+
+- Do not commit `.env` files or secret keys to source control.
+- The backend is designed to coordinate with the AI service layer rather than implementing NLP pipelines directly.
+- The ML service is hosted as a Dockerized FastAPI container on Hugging Face Spaces and is invoked through `HF_SPACE_URL`.
+- Guest document uploads expire more quickly than authenticated uploads.
+
+## Contribution
+
+If you want to help improve Nyaynetra.ai, the main opportunities are:
+
+- AI analysis and legal NLP quality
+- Frontend user experience and onboarding flows
+- Backend reliability, caching, and security
+- Deployment and infrastructure hardening
+
+## Disclaimer
+
+This repository is a development project for legal document analysis and is not legal advice.
